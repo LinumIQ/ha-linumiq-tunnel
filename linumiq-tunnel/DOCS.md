@@ -23,7 +23,7 @@ the Supervisor). There are two ways to install it.
 The **LinumIQ Tunnel** integration is installed from the Home Assistant
 Marketplace (Home Assistant 2026.11 or newer). It adds this app's repository,
 installs and starts the app, and shows the tunnel's state in Home Assistant
-(entities *Status*, *Connected*, *Problem* and *Public URL*, see
+(entities *Running*, *Connected*, *Status*, *Public URL* and *Problem*, see
 [Status for the companion integration](#status-for-the-companion-integration)).
 
 1. Open the integration in the Marketplace:
@@ -121,12 +121,18 @@ Steps:
    up the companion integration stops with a message while the old app is
    still installed, with a link to this section.
 5. Open the new app's panel and pair it (see [Quick Start](#quick-start)).
-   After the approval the app receives your existing tunnel: the panel shows
-   your subdomain and public address, and nothing has to be chosen again.
-   (If you are asked for a subdomain after all, enter your old one: it
-   belongs to your account.) Your public address is unreachable from step 1
-   until the new app is connected.
+   The approval page asks which subdomain the app should use: keep **Use my
+   current subdomain** (it is selected already). The app then receives your
+   existing tunnel, and its panel shows your subdomain and public address
+   as before. **Use a different subdomain** would change your public
+   address. Your public address is unreachable from step 1 until the new
+   app is connected.
 6. Set the options from step 2 again and restart the app.
+
+*(Carried out on Home Assistant OS 18.4 with Home Assistant 2026.12.1, from
+FRP Tunnel 2.4.3 to LinumIQ Tunnel 3.0.1, against LinumIQ's test
+environment. The approval in step 5 was sent to the server directly, as the
+page sends it for **Use my current subdomain**.)*
 
 ## How It Works
 

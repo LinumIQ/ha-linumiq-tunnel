@@ -108,15 +108,15 @@ release are needed.
   check (only when the app did not change since); or raise the version. `complete: true` is
   also the way through a first publication that the builder's own check stops (it cannot
   always tell whether a new package exists).
-- **The first publication of a package name** (as it went on 2026-12-08): the per-arch
-  packages were created and public at once (a package that a workflow of a public
-  repository creates takes the repository's visibility). The manifest job failed once with
-  `denied: permission_denied: write_package`: its copy step creates the multi-arch package,
-  and the registry refused the push that followed. **Re-run failed jobs** on that run was
-  enough. Should a new package ever come out private, an organisation owner makes it public
-  (Package settings > Change visibility): the Supervisor pulls anonymously, so every
-  install and update fails until then. After a first publication check an anonymous pull,
-  e.g. while logged out of ghcr.io: `docker pull ghcr.io/linumiq/app-linumiq-tunnel:<version>`.
+- **The first publication of a package name** (as it went on 2026-12-08): the per-arch packages
+  were created and public at once (GitHub's documented default: a package that a workflow
+  creates inherits the visibility of the workflow's repository). The manifest job failed once
+  with `denied: permission_denied: write_package`: its copy step creates the multi-arch
+  package, and the registry refused the push that followed. **Re-run failed jobs** on that run
+  was enough. Should a new package ever come out private, an organisation owner makes it public
+  (Package settings > Change visibility): the Supervisor pulls anonymously, so every install
+  and update fails until then. After a first publication check an anonymous pull, e.g. while
+  logged out of ghcr.io: `docker pull ghcr.io/linumiq/app-linumiq-tunnel:<version>`.
 - **Signatures.** Check a publication with cosign (no login needed), for the multi-arch
   name and both per-arch names:
   `cosign verify --certificate-identity-regexp '^https://github\.com/LinumIQ/ha-shared/\.github/workflows/app-publish\.yml@.+$' --certificate-oidc-issuer https://token.actions.githubusercontent.com ghcr.io/linumiq/app-linumiq-tunnel:<version>`.
