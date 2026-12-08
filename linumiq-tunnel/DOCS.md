@@ -355,7 +355,7 @@ from a file either (see [Security notes](#security-notes)).
 
 | Option      | Type | Default | Description |
 | ----------- | ---- | ------- | ----------- |
-| `log_level` | enum | `info`  | Log verbosity of the app and of frpc: `trace`, `debug`, `info`, `notice`, `warning`, `error`, `fatal`. |
+| `log_level` | enum | `info`  | Log verbosity of the app and of frpc: `trace`, `debug`, `info`, `notice`, `warning`, `error`, `fatal`. With `debug` or `trace` the panel also logs one line per request. |
 
 ### Advanced (development / E2E testing)
 

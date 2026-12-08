@@ -39,6 +39,15 @@ case "${LOG_LEVEL}" in
 esac
 export FRP_MGR_LOG_LEVEL
 
+# uvicorn's access log (one line per request) only with log_level debug or
+# trace: the companion integration reads the status every 30 seconds, and its
+# lines would push everything else out of the app log. The panel logs what
+# matters itself (pairing, the tunnel's state, refused requests).
+UVICORN_ACCESS_LOG="--no-access-log"
+if [[ "${UVICORN_LOG_LEVEL}" == "debug" ]]; then
+    UVICORN_ACCESS_LOG="--access-log"
+fi
+
 bashio::log.info "Starting frp-mgr pairing panel on port 8099..."
 
 cd "${APP_DIR}" || bashio::exit.nok "frp-mgr application directory missing"
@@ -48,4 +57,5 @@ exec "${UVICORN}" app:app \
     --port 8099 \
     --no-server-header \
     --no-proxy-headers \
-    --log-level "${UVICORN_LOG_LEVEL}"
+    --log-level "${UVICORN_LOG_LEVEL}" \
+    "${UVICORN_ACCESS_LOG}"

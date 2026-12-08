@@ -3,7 +3,7 @@
 # https://contributors.home-assistant.io/apps/reference/configuration/
 
 name: "LinumIQ Tunnel"
-version: "3.0.0"
+version: "3.0.1"
 slug: "linumiq_tunnel"
 description: >-
   Makes Home Assistant reachable at https://<subdomain>.linumiq.net over a

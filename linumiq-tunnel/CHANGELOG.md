@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.1] - 2026-12-08
+
+### Changed
+
+- **A quiet app log.** The panel's web server no longer writes one line per
+  request. The companion integration reads the status every 30 seconds, and
+  with 3.0.0 those lines (`"GET /integration/v1/status HTTP/1.1" 200 OK`)
+  pushed everything else out of the app log. The lines are back with
+  `log_level: debug` or `trace`. What the panel logs itself is unchanged:
+  pairing, the tunnel's state and refused requests.
+
 ## [3.0.0] - 2026-12-08
 
 Versions up to 2.4.3 were **FRP Tunnel** (slug `frp_tunnel`) from the
