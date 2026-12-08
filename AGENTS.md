@@ -117,6 +117,12 @@ release are needed.
   (Package settings > Change visibility): the Supervisor pulls anonymously, so every
   install and update fails until then. After a first publication check an anonymous pull,
   e.g. while logged out of ghcr.io: `docker pull ghcr.io/linumiq/app-linumiq-tunnel:<version>`.
+- **Signatures.** Check a publication with cosign (no login needed), for the multi-arch
+  name and both per-arch names:
+  `cosign verify --certificate-identity-regexp '^https://github\.com/LinumIQ/ha-shared/\.github/workflows/app-publish\.yml@.+$' --certificate-oidc-issuer https://token.actions.githubusercontent.com ghcr.io/linumiq/app-linumiq-tunnel:<version>`.
+  An image that was pushed but whose signing failed stays unsigned: a version in the
+  registry is never pushed again, and a re-run and `complete: true` both skip an image
+  that exists, its signature included. Raise the version then.
 - **Scheduled checks.** GitHub turns off `validate.yml`'s nightly run after 60 days without
   activity in the repository; turn it on again under Actions > Validate.
 

@@ -93,7 +93,8 @@ app's own switches on its page (*Start on boot*, *Watchdog*, *Auto update*,
 
 **What Home Assistant itself does not carry over:** the entities the
 Supervisor integration keeps for the old app (its update entity, whether it
-is running, and so on) go away with it, and the new app's entities get new
+is running, and so on) are removed by Home Assistant itself, up to 15
+minutes after the old app is uninstalled, and the new app's entities get new
 entity IDs (they follow the new app and its name). Automations, scripts and
 dashboard cards that name the old app ID (`2644ca2c_frp_tunnel`, for
 example in an action that starts or restarts the app), its entities or its
@@ -122,16 +123,10 @@ Steps:
 5. Open the new app's panel and pair it (see [Quick Start](#quick-start)).
    After the approval the app receives your existing tunnel: the panel shows
    your subdomain and public address, and nothing has to be chosen again.
-   Your public address is unreachable from step 1 until the new app is
-   connected.
+   (If you are asked for a subdomain after all, enter your old one: it
+   belongs to your account.) Your public address is unreachable from step 1
+   until the new app is connected.
 6. Set the options from step 2 again and restart the app.
-
-Not yet verified on a live installation (the steps follow from the
-Supervisor's and the LinumIQ server's source code): that the integration
-stops while the old app is installed (step 4), that the new pairing shows
-the existing subdomain without a further step (step 5), and what exactly
-happens to the old app's entities. If the panel asks for a subdomain
-instead, enter your old one: it belongs to your account.
 
 ## How It Works
 
@@ -859,14 +854,11 @@ interrupted run, is in the repository's `AGENTS.md`, "Releasing". Check
 that a version is there with
 `docker manifest inspect ghcr.io/linumiq/app-linumiq-tunnel:<version>`.
 
-**Once, after the first publication:** the first push creates the three GHCR
-packages `app-linumiq-tunnel`, `amd64-app-linumiq-tunnel` and
-`aarch64-app-linumiq-tunnel`, and new packages are private. Until they are
-public every installation and update fails with an image pull error (the
-Supervisor pulls anonymously). An owner of the `LinumIQ` organisation sets
-each of the three to public in its package settings on GitHub and then
-checks an anonymous pull (for example `docker pull` on a machine that is
-not logged in to `ghcr.io`).
+The three GHCR packages (`app-linumiq-tunnel`, `amd64-app-linumiq-tunnel`,
+`aarch64-app-linumiq-tunnel`) are public: the Supervisor pulls anonymously,
+so a private package would fail every installation and update with an image
+pull error. The images are signed with cosign; `AGENTS.md`, "Releasing",
+has the command that verifies a signature.
 
 The `Dockerfile` pins the base image (`BUILD_FROM`, default
 `ghcr.io/hassio-addons/base:21.0.11`) and the image labels: name,
