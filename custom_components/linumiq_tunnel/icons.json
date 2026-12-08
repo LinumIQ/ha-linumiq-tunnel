@@ -1,0 +1,22 @@
+{
+  "entity": {
+    "sensor": {
+      "public_url": {
+        "default": "mdi:web"
+      },
+      "status": {
+        "default": "mdi:lan-pending",
+        "state": {
+          "blocked": "mdi:alert-octagon",
+          "connected": "mdi:lan-connect",
+          "login_failed": "mdi:account-alert",
+          "no_tunnel": "mdi:link-variant-off",
+          "pairing": "mdi:link-variant",
+          "stopped": "mdi:stop-circle-outline",
+          "unpaired": "mdi:link-variant-off",
+          "unreachable": "mdi:lan-disconnect"
+        }
+      }
+    }
+  }
+}

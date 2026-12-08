@@ -1,0 +1,394 @@
+{% extends "_layout.html" %}
+{% block title %}LinumIQ Tunnel - Pairing Panel{% endblock %}
+{% block app_name %}LinumIQ Tunnel{% endblock %}
+{% block app_subtitle -%}
+  Pair your Home Assistant instance with your LinumIQ account to make it
+  reachable on the public internet.
+{%- endblock %}
+
+{% block flashes %}
+      {#- Every value below is HTML-escaped (autoescape; nothing is marked safe). Values
+          embedded in JavaScript use |tojson. Pairing values (user code,
+          link, interval) were validated by config.parse_pairing_response.
+          Every form carries the panel's CSRF token (hidden field _csrf), the
+          poll script sends it as X-CSRF-Token (app.IngressGuard). #}
+      {% if option_errors %}
+      <div class="flash flash-error" role="alert">
+        <strong>Invalid app configuration.</strong>
+        Fix it in the app's <em>Configuration</em> tab and restart the
+        app:
+        <ul>
+          {% for message in option_errors %}
+          <li>{{ message }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      {% if flash_error %}
+      <div class="flash flash-error" role="alert">
+        <strong>Error:</strong>&nbsp;{{ flash_error }}
+      </div>
+      {% endif %} {% if flash_ok %}
+      <div class="flash flash-ok" role="status">{{ flash_ok }}</div>
+      {% endif %}
+
+      {% for message in tls_errors %}
+      <div class="flash flash-error" role="alert">
+        <strong>Tunnel server verification failed:</strong>&nbsp;{{ message }}
+      </div>
+      {% endfor %}
+      {% for message in tls_warnings %}
+      <div class="flash flash-warn" role="alert">
+        <strong>Tunnel server not fully verified:</strong>&nbsp;{{ message }}
+      </div>
+      {% endfor %}
+
+      {% if not paired and frpc_status == "running" %}
+      <div class="flash flash-error" role="alert">
+        <strong>frpc is running although this device is not paired.</strong>
+        Restart the app to stop it.
+      </div>
+      {% endif %}
+{% endblock %}
+
+{% block content %}
+      {# --- STATE: Unpaired (pairing not started) --- #}
+      {% if not paired and not pairing_active and not approved_no_tunnel %}
+      <section class="card" aria-labelledby="pair-heading">
+        <h2 class="card__title" id="pair-heading">Get Started</h2>
+        <p>
+          This app uses a secure browser-based pairing flow. No manual
+          tokens or configuration files are needed.
+        </p>
+        <ol class="steps" role="list">
+          <li>Click <strong>Start Pairing</strong> below.</li>
+          <li>
+            Open the link shown on screen in your browser (or scan the QR
+            code if available).
+          </li>
+          <li>
+            Sign in or create an account at
+            <code>{{ app_host }}</code>.
+          </li>
+          <li>Approve the device when prompted.</li>
+          <li>Come back here — your tunnel will be live!</li>
+        </ol>
+        <form method="post" action="./pair/start">
+          <input type="hidden" name="_csrf" value="{{ csrf_token }}" />
+          <button class="btn" type="submit">Start Pairing</button>
+        </form>
+      </section>
+      {% endif %}
+
+      {# --- STATE: Pairing in progress --- #}
+      {% if not paired and pairing_active and not approved_no_tunnel %}
+      <section class="card card--pairing" aria-labelledby="pairing-heading">
+        <h2 class="card__title" id="pairing-heading">Pairing in Progress</h2>
+
+        <div class="pairing-code">
+          <span class="pairing-code__label">Your pairing code</span>
+          <span class="pairing-code__value">{{ user_code }}</span>
+        </div>
+        <p class="pairing-hint">
+          Approve this code only on <code>{{ app_host }}</code>, signed in
+          to <strong>your own</strong> LinumIQ account, and only if you
+          started this pairing yourself here. Never approve a code that
+          someone else sent you: it would connect their device to your
+          account.
+        </p>
+
+        {% if verification_uri_complete %}
+        <p class="pairing-link">
+          <a
+            href="{{ verification_uri_complete }}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn"
+          >
+            Open pairing page &nearr;
+          </a>
+        </p>
+        <p class="pairing-hint">
+          This link opens in a new tab. Sign in, approve the device, then
+          return here.
+        </p>
+        {% endif %}
+
+        <div class="pairing-status" id="pairing-status">
+          <span class="spinner" aria-hidden="true"></span>
+          Waiting for approval&hellip;
+        </div>
+
+        <form method="post" action="./pair/start" class="pairing-reset">
+          <input type="hidden" name="_csrf" value="{{ csrf_token }}" />
+          <button class="btn-secondary" type="submit">Restart Pairing</button>
+        </form>
+      </section>
+
+      <script>
+        (function () {
+          var polling = true;
+          var interval = {{ interval | int(5) | tojson }} * 1000;
+          var base = ".";
+          // The panel's CSRF token (see the hidden _csrf fields of the forms).
+          var csrf = {{ csrf_token | tojson }};
+
+          function poll() {
+            if (!polling) return;
+            fetch(base + "/pair/poll", { method: "POST", headers: { "X-CSRF-Token": csrf } })
+              .then(function (r) {
+                if (r.status === 403) {
+                  // Outdated token (the app restarted since this page was loaded).
+                  return {
+                    status: "error",
+                    error: "Forbidden: cross-site request. Reload the panel and try again",
+                  };
+                }
+                return r.json();
+              })
+              .then(function (data) {
+                var el = document.getElementById("pairing-status");
+                if (!el) return;
+                if (data.status === "pending") {
+                  el.innerHTML =
+                    '<span class="spinner" aria-hidden="true"></span> Waiting for approval&hellip;';
+                  setTimeout(poll, interval);
+                } else if (data.status === "retry") {
+                  el.innerHTML =
+                    '<span class="spinner" aria-hidden="true"></span> Backend not reachable, retrying&hellip;';
+                  setTimeout(poll, interval + 5000);
+                } else if (data.status === "slow_down") {
+                  el.innerHTML =
+                    '<span class="spinner" aria-hidden="true"></span> Server asked to slow down, retrying&hellip;';
+                  setTimeout(poll, interval + 2000);
+                } else if (data.status === "paired") {
+                  el.innerHTML =
+                    '<span class="status-ok">&#10003;</span> Paired! Reloading&hellip;';
+                  polling = false;
+                  setTimeout(function () {
+                    window.location.href = base + "/";
+                  }, 800);
+                } else if (data.status === "no_tunnel") {
+                  el.innerHTML =
+                    '<span class="status-warn">&#9888;</span> Device approved — set a subdomain.';
+                  polling = false;
+                  setTimeout(function () {
+                    window.location.href = base + "/";
+                  }, 1200);
+                } else if (data.status === "expired") {
+                  el.innerHTML =
+                    '<span class="status-error">&#10007;</span> Session expired. Please restart pairing.';
+                  polling = false;
+                } else {
+                  // error (server text is inserted as text, never as HTML)
+                  el.innerHTML =
+                    '<span class="status-error">&#10007;</span> <span class="msg"></span>. <a href="' +
+                    base +
+                    '/">Reload</a>';
+                  el.querySelector(".msg").textContent = data.error || "Unknown error";
+                  polling = false;
+                }
+              })
+              .catch(function () {
+                var el = document.getElementById("pairing-status");
+                if (el) {
+                  el.innerHTML =
+                    '<span class="spinner" aria-hidden="true"></span> Retrying&hellip;';
+                }
+                setTimeout(poll, 3000);
+              });
+          }
+
+          setTimeout(poll, interval);
+        })();
+      </script>
+      {% endif %}
+
+      {# --- STATE: Approved, but the account has no tunnel yet --- #}
+      {% if approved_no_tunnel %}
+      <section class="card" aria-labelledby="choose-heading">
+        <h2 class="card__title" id="choose-heading">Choose a Subdomain</h2>
+        <p>
+          This device is approved, but your account has no tunnel yet. Pick a
+          subdomain - your public URL will be
+          <code>https://&lt;subdomain&gt;.{{ domain_base }}</code>.
+        </p>
+        {% if account_email_masked %}
+        <p>Paired with <strong>{{ account_email_masked }}</strong>.</p>
+        {% endif %}
+        <form method="post" action="./subdomain/change" class="form-inline">
+          <input type="hidden" name="_csrf" value="{{ csrf_token }}" />
+          <div class="field">
+            <label for="first-subdomain">Subdomain</label>
+            <input
+              id="first-subdomain"
+              type="text"
+              name="subdomain"
+              required
+              pattern="^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="my-home"
+            />
+          </div>
+          <button class="btn" type="submit">Create tunnel</button>
+        </form>
+        <div class="btn-row">
+          <form method="post" action="./tunnel/refresh">
+            <input type="hidden" name="_csrf" value="{{ csrf_token }}" />
+            <button class="btn-secondary" type="submit">Refresh</button>
+          </form>
+          <form
+            method="post"
+            action="./unpair"
+            onsubmit="return confirm('Unpair this device?')"
+          >
+            <input type="hidden" name="_csrf" value="{{ csrf_token }}" />
+            <button class="btn-danger" type="submit">Unpair</button>
+          </form>
+        </div>
+      </section>
+      {% endif %}
+
+      {# --- STATE: Paired --- #}
+      {% if paired %}
+      <section class="card" aria-labelledby="status-heading">
+        <div class="card__header">
+          <h2 class="card__title" id="status-heading">
+            {% if frpc_status == "running" %}
+            <span class="status-badge status-badge--live" aria-hidden="true"></span>
+            Connected
+            {% else %}
+            <span class="status-badge status-badge--idle" aria-hidden="true"></span>
+            Paired
+            {% endif %}
+          </h2>
+        </div>
+
+        <dl class="meta-list">
+          <div class="meta-list__row">
+            <dt class="meta-list__label">Account</dt>
+            <dd class="meta-list__value">
+              {% if account_email_masked %}
+              Paired with <strong>{{ account_email_masked }}</strong>
+              {% else %}
+              <span class="status-warn">unknown</span> (the server does not
+              report it)
+              {% endif %}
+            </dd>
+          </div>
+          <div class="meta-list__row">
+            <dt class="meta-list__label">Public URL</dt>
+            <dd class="meta-list__value">
+              <a href="{{ public_url }}" target="_blank" rel="noopener noreferrer">
+                {{ public_url }}
+              </a>
+            </dd>
+          </div>
+          <div class="meta-list__row">
+            <dt class="meta-list__label">Subdomain</dt>
+            <dd class="meta-list__value"><code>{{ subdomain }}</code></dd>
+          </div>
+          <div class="meta-list__row">
+            <dt class="meta-list__label">frpc status</dt>
+            <dd class="meta-list__value">{{ frpc_status }}</dd>
+          </div>
+          <div class="meta-list__row">
+            <dt class="meta-list__label">Tunnel server</dt>
+            <dd class="meta-list__value">
+              <code>{{ server_addr }}:{{ server_port }}</code>
+              {% if tls_verified %}
+              (TLS, certificate verified for <code>{{ server_name }}</code>{% for ca in server_ca %}{% if loop.first %}; CA {% else %}, {% endif %}{{ ca.subject }}{% if ca.not_after %} until {{ ca.not_after }}{% endif %}{% endfor %}{% if frpc_logged_in_at %}; frpc logged in {{ frpc_logged_in_at }}{% endif %})
+              {% elif tls_mode == "verified" and tls_login == "failed" %}
+              (TLS, <span class="status-error">login with the CA pinned for <code>{{ server_name }}</code> failed</span>)
+              {% elif tls_mode == "verified" %}
+              (TLS, CA pinned for <code>{{ server_name }}</code> -
+              <span class="status-warn">waiting for frpc to log in with it</span>)
+              {% elif tls_mode == "blocked" %}
+              (<span class="status-error">frpc not started: no valid CA for the tunnel server</span>)
+              {% else %}
+              (TLS, <span class="status-warn">certificate not verified</span>)
+              {% endif %}
+            </dd>
+          </div>
+          <div class="meta-list__row">
+            <dt class="meta-list__label">Forwarding</dt>
+            <dd class="meta-list__value">
+              {{ local_host or "homeassistant" }}:{{ local_port or "8123" }}
+              {%- if sources and sources.local_port == "supervisor" %} (Home Assistant's port, reported by the Supervisor){% endif %}
+            </dd>
+          </div>
+          <div class="meta-list__row">
+            <dt class="meta-list__label">Config refresh</dt>
+            <dd class="meta-list__value">
+              automatic (start-up, every 12-24 h, after repeated login failures)
+              {%- if auto_refresh.at %}; last {{ auto_refresh.at }}: {{ auto_refresh.outcome }}{% endif %}
+            </dd>
+          </div>
+        </dl>
+
+        <div class="btn-row">
+          <button
+            class="btn-secondary"
+            type="button"
+            onclick="
+              document.getElementById('change-dialog').style.display =
+                document.getElementById('change-dialog').style.display === 'none'
+                  ? 'block' : 'none';
+            "
+          >
+            Change Subdomain
+          </button>
+          <form method="post" action="./tunnel/refresh">
+            <input type="hidden" name="_csrf" value="{{ csrf_token }}" />
+            <button
+              class="btn-secondary"
+              type="submit"
+              title="Re-fetch subdomain, token and server settings from your LinumIQ account"
+            >
+              Refresh tunnel config
+            </button>
+          </form>
+          <form
+            method="post"
+            action="./unpair"
+            onsubmit="return confirm('Unpair this device? The tunnel will stop immediately.')"
+          >
+            <input type="hidden" name="_csrf" value="{{ csrf_token }}" />
+            <button class="btn-danger" type="submit">Unpair</button>
+          </form>
+        </div>
+
+        <div
+          id="change-dialog"
+          class="change-dialog"
+          style="display: none"
+        >
+          <h3>Change Subdomain</h3>
+          <p>
+            Enter a new subdomain (3-32 lowercase letters, digits, hyphens).
+            Your public URL will be
+            <code>https://&lt;subdomain&gt;.{{ domain_base }}</code>.
+          </p>
+          <form method="post" action="./subdomain/change" class="form-inline">
+            <input type="hidden" name="_csrf" value="{{ csrf_token }}" />
+            <div class="field">
+              <label for="subdomain">New subdomain</label>
+              <input
+                id="subdomain"
+                type="text"
+                name="subdomain"
+                required
+                pattern="^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="my-home"
+              />
+            </div>
+            <button class="btn" type="submit">Change</button>
+          </form>
+        </div>
+      </section>
+      {% endif %}
+{% endblock %}

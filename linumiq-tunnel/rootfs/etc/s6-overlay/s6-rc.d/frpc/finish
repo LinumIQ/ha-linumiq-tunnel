@@ -1,0 +1,5 @@
+#!/command/execlineb -S0
+# When frpc exits (e.g. config changed, or connection lost), let s6
+# restart it after a short delay. Do NOT bring the whole app down.
+foreground { s6-sleep 2 }
+exit 0

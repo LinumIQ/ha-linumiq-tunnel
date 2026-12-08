@@ -1,0 +1,94 @@
+---
+# Home Assistant app: LinumIQ Tunnel
+# https://contributors.home-assistant.io/apps/reference/configuration/
+
+name: "LinumIQ Tunnel"
+version: "3.0.0"
+slug: "linumiq_tunnel"
+description: >-
+  Makes Home Assistant reachable at https://<subdomain>.linumiq.net over a
+  persistent, outbound-only reverse tunnel. Pair the app with your LinumIQ
+  account using a simple browser-based device-authorization flow - no
+  manual tokens or config files required. Manage the subdomain directly
+  from the app's panel.
+url: "https://github.com/LinumIQ/ha-linumiq-tunnel"
+# Prebuilt multi-architecture image (amd64, aarch64), published by the
+# repository's publish workflow when a version that is not in GHCR yet
+# reaches main: Supervisor pulls <image>:<version> instead of building the
+# Dockerfile. Versions below 3.0.0 were published as
+# ghcr.io/linumiq/{arch}-addon-frp-tunnel from LinumIQ/ha-apps.
+image: "ghcr.io/linumiq/app-linumiq-tunnel"
+
+# Supported architectures
+arch:
+  - aarch64
+  - amd64
+
+# Use S6-overlay v3 from the community base image
+init: false
+startup: services
+
+# Outbound-only client; no port mappings needed. No host folders are mapped:
+# everything the app keeps lives in its private /data.
+
+# Supervisor API, role "default" (read-only */info endpoints): the app
+# reads Home Assistant's own port from /core/info and forwards the tunnel to
+# it (new Home Assistant OS installations serve Home Assistant on port 80
+# since 2026.8, existing ones keep their port). Only used while neither
+# local_port nor another local_host is set.
+hassio_api: true
+
+# The panel announces its read-only status endpoint to the companion
+# integration "LinumIQ Tunnel" (POST /discovery; the Supervisor accepts only
+# the services listed here). See DOCS.md, "Status for the companion
+# integration".
+discovery:
+  - linumiq_tunnel
+
+# Pairing secrets are not put into Home Assistant backups (patterns are
+# matched against the end of each file's path inside the app's /data).
+# A restored backup therefore needs a new pairing - see DOCS.md. The token
+# of the status endpoint (integration_token) stays in backups on purpose:
+# a restored app still answers the Home Assistant it belongs to.
+backup_exclude:
+  - "frp-state.json"
+  - "frp-pairing.json"
+  - "frpc.toml"
+  - "frps-ca.pem"
+  - ".frp-state.lock"
+  - ".frp*.tmp"
+
+# Ingress panel for device pairing and tunnel management
+ingress: true
+ingress_entry: /
+panel_icon: mdi:lan-connect
+panel_title: "LinumIQ Tunnel"
+
+# App options with defaults.
+# The only user-facing option is log_level - all tunnel details are
+# obtained automatically via the device-authorization flow.
+options:
+  log_level: "info"
+
+# Advanced / hidden overrides for development and E2E testing.
+# In production these are never touched by the user; the pairing panel
+# drives everything through the browser pairing flow. server_addr,
+# server_port and domain_base are normally provided by the LinumIQ server
+# during pairing; an override applies only when it is explicitly set.
+# The app validates every value again before writing frpc.toml.
+schema:
+  log_level: list(trace|debug|info|notice|warning|error|fatal)?
+  # Verify the frps certificate against the CA provided by the LinumIQ
+  # server (default true when unset; only an explicit false disables it).
+  verify_server: bool?
+  # Advanced overrides (optional, production defaults)
+  app_base: url?
+  api_base: url?
+  server_addr: 'match(^[A-Za-z0-9.:-]+$)?'
+  server_port: port?
+  domain_base: 'match(^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$)?'
+  local_host: 'match(^[A-Za-z0-9.:-]+$)?'
+  local_port: port?
+
+# Resource configuration
+timeout: 60

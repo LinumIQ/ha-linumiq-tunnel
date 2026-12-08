@@ -1,0 +1,15 @@
+{
+  "domain": "linumiq_tunnel",
+  "name": "LinumIQ Tunnel",
+  "after_dependencies": ["hassio"],
+  "categories": ["computers_network.routers_network"],
+  "codeowners": ["@LinumIQ"],
+  "config_flow": true,
+  "documentation": "https://github.com/LinumIQ/ha-linumiq-tunnel",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/LinumIQ/ha-linumiq-tunnel/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.0.0"
+}
