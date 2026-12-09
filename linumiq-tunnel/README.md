@@ -54,7 +54,8 @@ repository `LinumIQ/ha-apps`. See
    (**Settings > Apps > App store > Repositories**) and installing
    **LinumIQ Tunnel**. Both ways are described under
    [Installation](DOCS.md#installation).
-3. Open the app's **Web UI** from the sidebar.
+3. Start the app if it does not run, then open its panel: **Open Web UI**
+   on the app's page (**Settings > Apps > LinumIQ Tunnel**).
 4. Click **Start Pairing**, then open the link shown on screen.
 5. Sign in and approve the device.
 6. Your Home Assistant is now reachable at your public URL!

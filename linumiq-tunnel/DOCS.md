@@ -31,9 +31,12 @@ installs and starts the app, and shows the tunnel's state in Home Assistant
    Until the repository is listed in the Marketplace's catalog, the
    Marketplace asks to add it as a custom repository, which needs a GitHub
    account connected to the Marketplace.
-2. Install the integration and restart Home Assistant when asked.
-3. **Settings > Devices & services > Add integration > LinumIQ Tunnel**:
-   confirm, and the integration adds the repository
+2. Install the integration. Home Assistant then opens its setup. If it does
+   not, restart Home Assistant if it asks you to (it asks only when an
+   earlier copy of the integration was loaded since Home Assistant last
+   started, for example after removing and installing it again), then go to
+   **Settings > Devices & services > Add integration > LinumIQ Tunnel**.
+3. Confirm: the integration adds the repository
    `https://github.com/LinumIQ/ha-linumiq-tunnel`, installs the app (the
    download takes a few minutes) and starts it.
 4. Pair the app (see [Quick Start](#quick-start)).
@@ -45,17 +48,23 @@ app installed and running.
 
 [Open the app in your Home Assistant](https://my.home-assistant.io/redirect/supervisor_app/?app=f3650166_linumiq_tunnel&repository_url=https%3A%2F%2Fgithub.com%2FLinumIQ%2Fha-linumiq-tunnel)
 (Home Assistant 2026.2 or newer): Home Assistant asks to add the repository,
-then opens the app's page; click **Install**.
+then opens the app's page; click **Install** and then **Start**.
 
 By hand: **Settings > Apps > App store > Repositories**, add
 `https://github.com/LinumIQ/ha-linumiq-tunnel` exactly like this (no trailing
 `/`, no `.git`: Home Assistant derives the app's ID, `f3650166_linumiq_tunnel`,
-from the address), then install **LinumIQ Tunnel** from the store.
+from the address), then install **LinumIQ Tunnel** from the store and start
+it.
 
 ## Quick Start
 
-1. Open the app's **Web UI** (the "LinumIQ Tunnel" entry in the sidebar, or
-   **Open Web UI** on the app's page).
+1. Open the app's panel: **Open Web UI** on the app's page (**Settings >
+   Apps > LinumIQ Tunnel**), shown while the app runs. With the
+   integration, **Visit** on its service page opens it too (**Settings >
+   Devices & services > LinumIQ Tunnel**, then the service **LinumIQ
+   Tunnel**). The panel gets an entry in the sidebar when you switch on
+   **Show in sidebar** on the app's page; Home Assistant leaves that switch
+   off when an app is installed.
 2. Click **Start Pairing**.
 3. A pairing code (e.g. `XXXX-XXXX`) and a link appear. Open the link in
    any browser.
@@ -560,7 +569,10 @@ pairing.
   only Core may read discovery messages from the Supervisor), and Core
   passes it to the LinumIQ Tunnel integration. The Supervisor removes the
   message when the app is uninstalled. No further Supervisor permission is
-  involved.
+  involved. Without the integration, Core has no integration to pass the
+  message to and logs an error each time it gets the message - at its own
+  start and after each start of the app (see
+  [Troubleshooting](#troubleshooting)); the app is not affected.
 - The panel and the status endpoint do not mix. A path below
   `/integration/` is decided by its own rules - the address above, then the
   token (401 without or with a wrong one), then the path (404 for an unknown
@@ -762,11 +774,12 @@ pairing.
   button's request carried neither the panel's token nor a same-origin signal
   from the browser. Usually the page was opened before the app restarted
   (the token changes with every start): reload the panel (or the browser
-  page) and try again, and open the panel through Home Assistant (sidebar or
-  the app's *Open Web UI*). Versions 2.2.0 to 2.4.0 refused every button
-  when Home Assistant was opened over plain `http://` (for example
-  `http://homeassistant.local:8123` or an IP address): update to 2.4.1. The
-  app log names what the refused request carried, e.g.
+  page) and try again, and open the panel through Home Assistant (**Open
+  Web UI** on the app's page, **Visit** on the integration's service page,
+  or the sidebar entry if you switched it on). Versions 2.2.0 to 2.4.0
+  refused every button when Home Assistant was opened over plain `http://`
+  (for example `http://homeassistant.local:8123` or an IP address): update
+  to 2.4.1. The app log names what the refused request carried, e.g.
   `Rejecting cross-site POST //pair/start: sec-fetch-site=absent origin=null host=... x-forwarded-host=... x-forwarded-proto=http token=wrong`
   (`token=absent|wrong|too-large`; token values are never logged) - include
   that line when you report the problem. Scripts must send
@@ -812,6 +825,15 @@ pairing.
   (<status> ...)`): `401` after a new token is picked up by the integration
   by itself; `403` from an address other than `172.30.32.1` means something
   other than Home Assistant Core tried to read the status.
+- **`Cannot find integration linumiq_tunnel` in Home Assistant's log**,
+  often followed by `Error doing job: Task exception was never retrieved`
+  for the same cause (`UnknownHandler`, from `IntegrationNotFound`): the
+  app announces its status endpoint for the companion integration, and the
+  integration is not installed. Home Assistant logs this each time it
+  starts while the app runs, and each time the app starts while Home
+  Assistant runs. It does no harm: nothing is set up or left behind, and
+  the tunnel works without the integration. It stops once the integration
+  is installed (see [Installation](#installation)).
 
 ## Running outside Home Assistant (E2E tests)
 

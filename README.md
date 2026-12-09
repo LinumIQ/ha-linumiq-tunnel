@@ -11,8 +11,8 @@ create one while pairing).
 
 This repository holds two parts:
 
-- **the app**, which does the work: it runs the tunnel and has a panel in the Home Assistant
-  sidebar for pairing, your subdomain and the connection state;
+- **the app**, which does the work: it runs the tunnel and has a panel inside Home Assistant
+  for pairing, your subdomain and the connection state;
 - **the integration** (optional), which installs and starts the app for you and shows the
   tunnel's state as entities that you can use on dashboards and in automations.
 
@@ -29,10 +29,10 @@ Needs Home Assistant 2026.11 or newer.
 [![Open this repository in the Marketplace of your Home Assistant.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=LinumIQ&repository=ha-linumiq-tunnel&category=integration)
 <!-- ha-marketplace:exclude-end -->
 
-1. Install the integration **LinumIQ Tunnel** from the Marketplace, and restart Home
-   Assistant when asked.
-2. Go to **Settings > Devices & services > Add integration** and choose **LinumIQ Tunnel**.
-3. Confirm. The integration adds the app repository
+1. Install the integration **LinumIQ Tunnel** from the Marketplace. Home Assistant then opens
+   its setup. If it does not, restart Home Assistant if it asks you to, then go to
+   **Settings > Devices & services > Add integration** and choose **LinumIQ Tunnel**.
+2. Confirm. The integration adds the app repository
    `https://github.com/LinumIQ/ha-linumiq-tunnel` to your Home Assistant, installs the app
    (the download takes a few minutes) and starts it.
 
@@ -46,7 +46,7 @@ Marketplace.
 
 If you do not want the integration, install the app directly. This button (Home Assistant
 2026.2 or newer) asks you to add the repository and then opens the app's page, where you
-click **Install**:
+click **Install** and then **Start**:
 
 [![Open the LinumIQ Tunnel app in your Home Assistant.](https://my.home-assistant.io/badges/supervisor_app.svg)](https://my.home-assistant.io/redirect/supervisor_app/?app=f3650166_linumiq_tunnel&repository_url=https%3A%2F%2Fgithub.com%2FLinumIQ%2Fha-linumiq-tunnel)
 
@@ -59,12 +59,20 @@ Or by hand:
    https://github.com/LinumIQ/ha-linumiq-tunnel
    ```
 
-3. Install **LinumIQ Tunnel** from the store.
+3. Install **LinumIQ Tunnel** from the store and start it.
+
+Without the integration, Home Assistant logs the error `Cannot find integration
+linumiq_tunnel` each time it starts and each time the app starts: the app announces itself
+for the integration, and nothing takes the announcement. It does no harm (see
+[Troubleshooting](linumiq-tunnel/DOCS.md#troubleshooting)).
 
 ## Getting started
 
-1. Open the app's panel: **LinumIQ Tunnel** in the sidebar, or **Open Web UI** on the app's
-   page.
+1. Open the app's panel: **Open Web UI** on the app's page (**Settings > Apps > LinumIQ
+   Tunnel**), shown while the app runs. With the integration, **Visit** on its service page
+   opens it too (**Settings > Devices & services > LinumIQ Tunnel**, then the service
+   **LinumIQ Tunnel**). For an entry in the sidebar, switch on **Show in sidebar** on the
+   app's page; Home Assistant leaves it off when an app is installed.
 2. Click **Start Pairing**. A pairing code and a link appear.
 3. Open the link in any browser, sign in to your LinumIQ account and approve the device.
 4. Back in the panel, the tunnel is live: Home Assistant is reachable at your public address
@@ -75,7 +83,7 @@ device at any time.
 
 ## What the integration shows
 
-One device, **LinumIQ Tunnel**, with these entities:
+One service, **LinumIQ Tunnel**, with these entities:
 
 | Entity | What it tells you |
 |---|---|
