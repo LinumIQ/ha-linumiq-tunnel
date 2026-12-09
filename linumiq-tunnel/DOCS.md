@@ -39,10 +39,11 @@ installs and starts the app, and shows the tunnel's state in Home Assistant
 3. Confirm: the integration adds the repository
    `https://github.com/LinumIQ/ha-linumiq-tunnel`, installs the app (the
    download takes a few minutes) and starts it. Keep the dialog open until
-   it has finished (if it was closed before that, see
+   the setup has finished (if it was closed before that, see
    [Troubleshooting](#troubleshooting)). When you finish the last dialog
-   (**Skip and finish**), Home Assistant opens the service's page, where
-   **Visit** opens the app's panel.
+   (**Skip and finish**, or **Finish** once you have changed the name or
+   the area), Home Assistant opens the service's page, where **Visit**
+   opens the app's panel.
 4. Pair the app (see [Quick Start](#quick-start)).
 
 The app works without the integration. Removing the integration leaves the
@@ -830,16 +831,22 @@ pairing.
   by itself; `403` from an address other than `172.30.32.1` means something
   other than Home Assistant Core tried to read the status.
 - **The integration's setup stopped before it finished** (the app is
-  installed but does not run, or the integration has no service): the
+  installed but does not run, or **Settings > Devices & services** does
+  not list LinumIQ Tunnel, or lists it only as discovered): the setup's
   dialog was closed, or the browser lost its connection to Home Assistant
-  (a closed tab, a phone that went to sleep), while the integration was
-  installing or starting the app. Home Assistant carries a setup on only
-  while its dialog is open: the app's download goes on in the background,
-  but nothing starts the app or adds the service afterwards. Start the
-  setup again: **Set up** on the integration's page in the Marketplace, or
-  **Settings > Devices & services > Add integration > LinumIQ Tunnel**. It
-  continues from the state the app is in: it waits for an installation that
-  is still running, starts an installed app and adds a running one at once.
+  (a closed tab, a phone that went to sleep), before the setup had
+  finished. Home Assistant takes a setup to its next step only while its
+  dialog is open: a download or a start that is under way still finishes,
+  but what follows it does not happen (after the download nothing starts
+  the app, and nothing adds the service). Close the old dialog first if it
+  is still open somewhere (on another device, or one that still shows the
+  download), then start the setup again: **Set up** on the integration's
+  page in the Marketplace, **Add** where Home Assistant shows LinumIQ
+  Tunnel as discovered, or **Settings > Devices & services > Add
+  integration > LinumIQ Tunnel**. It continues from the state the app is
+  in: while the download still runs it asks you to confirm again and then
+  waits for it, it starts an installed app, and it adds a running app as
+  soon as the app has announced itself (it waits up to a minute for that).
 - **`Cannot find integration linumiq_tunnel` in Home Assistant's log**,
   often followed by `Error doing job: Task exception was never retrieved`
   for the same cause (`UnknownHandler`, from `IntegrationNotFound`): the
