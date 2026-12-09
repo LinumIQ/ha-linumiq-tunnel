@@ -34,7 +34,12 @@ Needs Home Assistant 2026.11 or newer.
    **Settings > Devices & services > Add integration** and choose **LinumIQ Tunnel**.
 2. Confirm. The integration adds the app repository
    `https://github.com/LinumIQ/ha-linumiq-tunnel` to your Home Assistant, installs the app
-   (the download takes a few minutes) and starts it.
+   (the download takes a few minutes) and starts it. Keep the dialog open until it has
+   finished: Home Assistant carries a setup on only while its dialog is open. If it was
+   closed, or the browser lost its connection, start the setup again (**Set up** on the
+   integration's page in the Marketplace); it continues from the state the app is in.
+3. Finish the last dialog (**Skip and finish**). Home Assistant opens the service's page,
+   where **Visit** opens the app's panel.
 
 Then pair the app (see [Getting started](#getting-started)).
 

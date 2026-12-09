@@ -38,7 +38,11 @@ installs and starts the app, and shows the tunnel's state in Home Assistant
    **Settings > Devices & services > Add integration > LinumIQ Tunnel**.
 3. Confirm: the integration adds the repository
    `https://github.com/LinumIQ/ha-linumiq-tunnel`, installs the app (the
-   download takes a few minutes) and starts it.
+   download takes a few minutes) and starts it. Keep the dialog open until
+   it has finished (if it was closed before that, see
+   [Troubleshooting](#troubleshooting)). When you finish the last dialog
+   (**Skip and finish**), Home Assistant opens the service's page, where
+   **Visit** opens the app's panel.
 4. Pair the app (see [Quick Start](#quick-start)).
 
 The app works without the integration. Removing the integration leaves the
@@ -825,6 +829,17 @@ pairing.
   (<status> ...)`): `401` after a new token is picked up by the integration
   by itself; `403` from an address other than `172.30.32.1` means something
   other than Home Assistant Core tried to read the status.
+- **The integration's setup stopped before it finished** (the app is
+  installed but does not run, or the integration has no service): the
+  dialog was closed, or the browser lost its connection to Home Assistant
+  (a closed tab, a phone that went to sleep), while the integration was
+  installing or starting the app. Home Assistant carries a setup on only
+  while its dialog is open: the app's download goes on in the background,
+  but nothing starts the app or adds the service afterwards. Start the
+  setup again: **Set up** on the integration's page in the Marketplace, or
+  **Settings > Devices & services > Add integration > LinumIQ Tunnel**. It
+  continues from the state the app is in: it waits for an installation that
+  is still running, starts an installed app and adds a running one at once.
 - **`Cannot find integration linumiq_tunnel` in Home Assistant's log**,
   often followed by `Error doing job: Task exception was never retrieved`
   for the same cause (`UnknownHandler`, from `IntegrationNotFound`): the
