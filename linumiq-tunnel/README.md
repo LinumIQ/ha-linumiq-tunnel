@@ -20,7 +20,10 @@ repository `LinumIQ/ha-apps`. See
 - **Outbound-only, TLS-encrypted connection** to frps (no inbound
   port-forwarding required); the frps certificate is **verified** against the
   certificate authority provided by your LinumIQ account's server - and frpc
-  is never started unverified once the server requires verification.
+  is never started unverified once the server requires verification. HTTPS
+  for your public address ends at LinumIQ's server, so the connection
+  between your browser and Home Assistant is not end-to-end encrypted (see
+  [Where HTTPS ends](DOCS.md#where-https-ends)).
 - **Least privilege**: frpc runs as an unprivileged user with an empty
   environment under a strict AppArmor profile and cannot read the app's
   Supervisor API token; the panel answers only Home

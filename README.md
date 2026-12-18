@@ -9,6 +9,16 @@ app's panel, click **Start Pairing**, sign in and approve. There are no tokens o
 copy. You need a LinumIQ account ([app.linumiq.net](https://app.linumiq.net); you can also
 create one while pairing).
 
+**What LinumIQ's server can see.** HTTPS for `https://<subdomain>.linumiq.net` ends at
+LinumIQ's server, not at your Home Assistant. The server holds the certificate for this
+address, decrypts each request and sends it on to your Home Assistant through the tunnel,
+which has its own encryption. So the connection between your browser and Home Assistant is
+not end-to-end encrypted: everything you exchange with Home Assistant through this address
+is readable on LinumIQ's server, including the user name and password you log in with. If
+HTTPS has to end on your own machine, let your machine serve HTTPS itself instead, for
+example with [Caddy mTLS Proxy](https://github.com/LinumIQ/ha-caddy-mtls), which needs a
+domain of your own and a port forwarding on your router.
+
 This repository holds two parts:
 
 - **the app**, which does the work: it runs the tunnel and has a panel inside Home Assistant

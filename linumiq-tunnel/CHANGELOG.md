@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.2] - 2026-12-18
+
+Documentation and dependency update. The app's own code is unchanged; no
+re-pairing needed.
+
+### Changed
+
+- **Documentation: where HTTPS ends.** The documentation now says plainly
+  that HTTPS for `https://<subdomain>.linumiq.net` ends at LinumIQ's
+  server, not at your Home Assistant: the connection between your browser
+  and Home Assistant is not end-to-end encrypted, and everything you
+  exchange with Home Assistant through that address is readable on
+  LinumIQ's server. DOCS.md, "Where HTTPS ends", shows the three steps of a
+  request and which of them are encrypted.
+- **uvicorn 0.55.0** (was 0.54.0), the panel's web server. The lines it
+  writes per request (only with `log_level: debug` or `trace`) now show the
+  path as the client sent it, for example `/one%2Ftwo` where they showed
+  `/one/two`. Nothing else in it reaches the panel, which runs uvicorn as a
+  single process with h11 for HTTP/1.1, without WebSockets or HTTP/2.
+
 ## [3.0.1] - 2026-12-08
 
 ### Changed

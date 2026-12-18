@@ -10,6 +10,11 @@ browser-based device-pairing flow (OAuth2 Device Authorization Grant).
 Once paired, your Home Assistant is reachable at
 `https://<subdomain>.linumiq.net`.
 
+HTTPS for this address ends at LinumIQ's server, not at your Home
+Assistant. The connection is therefore not end-to-end encrypted: everything
+you exchange with Home Assistant through this address is readable on
+LinumIQ's server (see [Where HTTPS ends](#where-https-ends)).
+
 Up to version 2.4.3 this app was called **FRP Tunnel** and came from another
 repository: see [Moving from the old repository](#moving-from-the-old-repository).
 
@@ -313,8 +318,31 @@ The panel's "Tunnel server" row shows the state:
 - *TLS, certificate not verified* (no CA from the server, or
   `verify_server: false`).
 
+### Where HTTPS ends
+
 Your browser's connection to `https://<subdomain>.linumiq.net` always uses a
-publicly trusted certificate.
+publicly trusted certificate, but that certificate is on LinumIQ's server:
+HTTPS ends there, not at your Home Assistant. A request takes three steps:
+
+1. **Your browser to LinumIQ's server**, across the internet: HTTPS. The
+   server decrypts the request.
+2. **LinumIQ's server to the app**, across the internet: the tunnel
+   connection that frpc keeps to frps, encrypted with TLS; frpc verifies the
+   tunnel server's certificate (see
+   [Transport encryption and server verification](#transport-encryption-and-server-verification-tls)).
+3. **The app to Home Assistant**, on your own machine: plain HTTP.
+
+Home Assistant's answer takes the same steps back. The two steps across the
+internet are encrypted, but separately, and they meet on LinumIQ's server:
+there each request and each answer is unencrypted. This is not end-to-end
+encryption between your browser and Home Assistant. Everything you exchange
+with Home Assistant through your public address is readable on LinumIQ's
+server, including the user name and password you log in with.
+
+If HTTPS has to end on your own machine, let your machine serve HTTPS
+itself instead, for example with
+[Caddy mTLS Proxy](https://github.com/LinumIQ/ha-caddy-mtls), which needs a
+domain of your own and a port forwarding on your router.
 
 ## Generated `frpc.toml`
 
@@ -594,6 +622,9 @@ pairing.
 
 ## Security notes
 
+- **Not end-to-end encrypted.** HTTPS for your public address ends at
+  LinumIQ's server, not at your Home Assistant (see
+  [Where HTTPS ends](#where-https-ends)).
 - **Ingress only.** The panel answers only the Supervisor's ingress proxy
   (172.30.32.2), decided from the TCP peer address - never from `Host`,
   `X-Forwarded-*` (its web server runs with `--no-proxy-headers`; the tests
