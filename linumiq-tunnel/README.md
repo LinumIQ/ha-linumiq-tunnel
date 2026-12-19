@@ -41,9 +41,9 @@ repository `LinumIQ/ha-apps`. See
   from the Home Assistant Marketplace installs and starts the app and shows
   the tunnel's status, connection, problems and public URL as entities. It
   reads a small status document that only Home Assistant Core can fetch, with
-  a token, and that carries no secret. Its switches and its **Configure**
-  dialog hold the app's start settings and options (see
-  [The integration's switches and Configure](DOCS.md#the-integrations-switches-and-configure)).
+  a token, and that carries no secret. The app's settings and start
+  behaviour stay on the app's own page (see
+  [The app's page: settings and start](DOCS.md#the-apps-page-settings-and-start)).
 - **Pinned upstream `frpc` v0.72.0** (checksum-verified).
 - **s6-overlay v3** with auto-restart on crash.
 - **Tested**: unit tests, an AppArmor smoke test and an end-to-end harness

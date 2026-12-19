@@ -37,84 +37,8 @@
       "still_starting": "The {app_name} app is still starting: its health check has not passed yet. Its log (Settings > Apps > {app_name} > Log) tells why. Once the app runs, Home Assistant finds it and offers this integration under Settings > Devices & services; you can also add the integration again then."
     },
     "create_entry": {
-      "default": "To pair the app with your LinumIQ account, to choose the tunnel's subdomain or to see the tunnel's state, open the app's web interface: [Open the web interface]({web_ui_path}), or **Visit** on the service's page. The switch **Show in sidebar** on that page adds it to the sidebar as **{panel_title}**.\n\nThe app's settings: **Configure** on this integration's entry (Settings > Devices & services > {app_name}).",
-      "in_sidebar": "The app's web interface is in the sidebar now: **{panel_title}**. There you pair the app with your LinumIQ account, choose the tunnel's subdomain and see the tunnel's state. [Open the web interface]({web_ui_path})\n\n**Visit** on the service's page opens it as well; the switch **Show in sidebar** there removes the sidebar entry again.\n\nThe app's settings: **Configure** on this integration's entry (Settings > Devices & services > {app_name})."
-    }
-  },
-  "options": {
-    "step": {
-      "init": {
-        "title": "{app_name} settings",
-        "description": "The settings of the {app_name} app, as on the app's own page. Saving stores them in the app; changed settings and ports take effect when the app starts again. [Open the web interface]({web_ui_path}), or [the app's page]({app_page_path}) with its log. A link closes this dialog without saving.",
-        "data": {
-          "restart_app": "Restart the app after saving"
-        },
-        "data_description": {
-          "restart_app": "Changed settings and ports take effect when the app starts again. The settings are saved first; while the app restarts, access to Home Assistant through it pauses. Off: they take effect at its next start."
-        },
-        "sections": {
-          "logging": {
-            "name": "Logs",
-            "description": "Everything else the tunnel needs comes from your LinumIQ account when the app is paired. The overrides for development and testing are only on the app's own page, whose Documentation tab describes them; this form keeps them as they are.",
-            "data": {
-              "log_level": "Log level"
-            },
-            "data_description": {
-              "log_level": "How much the app and its tunnel client (frpc) log. With Debug or Trace, the web interface also logs one line per request."
-            }
-          },
-          "startup": {
-            "name": "Start and sidebar",
-            "description": "The switches of the app's page; the service's page has them as well.",
-            "data": {
-              "start_on_boot": "Start on boot",
-              "watchdog": "Watchdog",
-              "auto_update": "Auto update",
-              "show_in_sidebar": "Show in sidebar"
-            },
-            "data_description": {
-              "start_on_boot": "The Supervisor starts the app when the system starts. Off: the app runs only after you start it, with the switch App on the service's page.",
-              "watchdog": "Restart the app when it crashes.",
-              "auto_update": "Update the app when a new version is available.",
-              "show_in_sidebar": "The app's web interface in the sidebar, as {panel_title}."
-            }
-          },
-          "more": {
-            "name": "More settings",
-            "description": "Settings of the installed {app_name} app that this version of the integration does not arrange yet, under their own names. The Documentation tab of the app's page describes them."
-          }
-        }
-      }
-    },
-    "error": {
-      "invalid_number": "Enter whole numbers within the limits the field's description names.",
-      "invalid_port": "Enter ports as numbers from 1 to 65535, or leave the field empty.",
-      "options_refused": "The app does not accept these settings: {error}",
-      "port_twice": "Each host port can be given to one port only.",
-      "save_failed": "The settings were not saved. The Supervisor answered: {error}"
-    },
-    "abort": {
-      "app_info_failed": "The Supervisor did not report the settings of the {app_name} app: {error}",
-      "app_not_installed": "The {app_name} app is not installed. To install it again, delete this integration's entry and add the integration again: its setup installs the app.",
-      "not_hassio": "This integration configures an app, and apps need Home Assistant OS or a Supervised installation. This installation has no Supervisor.",
-      "start_failed": "The settings are saved, but the {app_name} app did not start again ({error}). Its log (Settings > Apps > {app_name} > Log) tells why; a host port that is in use shows there as well.",
-      "still_starting": "The settings are saved. The {app_name} app is still starting: its health check has not passed yet. Its log (Settings > Apps > {app_name} > Log) tells why."
-    },
-    "progress": {
-      "restart_app": "Restarting the {app_name} app with its new settings. On a slow device this can take two minutes."
-    }
-  },
-  "selector": {
-    "log_level": {
-      "options": {
-        "trace": "Trace",
-        "debug": "Debug",
-        "info": "Info",
-        "notice": "Notice",
-        "warning": "Warning",
-        "error": "Error",
-        "fatal": "Fatal"
-      }
+      "default": "To pair the app with your LinumIQ account, to choose the tunnel's subdomain or to see the tunnel's state, open the app's web interface: [Open the web interface]({web_ui_path}), or **Visit** on the service's page.\n\nThe app's settings and start behaviour are on its own page, **Settings > Apps > {app_name}**: the tab [Configuration]({app_config_path}) has its settings, the tab [Info]({app_info_path}) the switches **Start on boot**, **Watchdog**, **Auto update** and **Show in sidebar**, which adds the web interface to the sidebar as **{panel_title}**.",
+      "in_sidebar": "The app's web interface is in the sidebar now: **{panel_title}**. There you pair the app with your LinumIQ account, choose the tunnel's subdomain and see the tunnel's state. [Open the web interface]({web_ui_path})\n\n**Visit** on the service's page opens it as well.\n\nThe app's settings and start behaviour are on its own page, **Settings > Apps > {app_name}**: the tab [Configuration]({app_config_path}) has its settings, the tab [Info]({app_info_path}) the switches **Start on boot**, **Watchdog**, **Auto update** and **Show in sidebar**, which removes the sidebar entry again."
     }
   },
   "entity": {
@@ -141,37 +65,11 @@
           "unreachable": "Server unreachable"
         }
       }
-    },
-    "switch": {
-      "app": {
-        "name": "App"
-      },
-      "auto_update": {
-        "name": "Auto update"
-      },
-      "show_in_sidebar": {
-        "name": "Show in sidebar"
-      },
-      "start_on_boot": {
-        "name": "Start on boot"
-      },
-      "watchdog": {
-        "name": "Watchdog"
-      }
     }
   },
   "exceptions": {
-    "app_start_failed": {
-      "message": "The app did not start. The Supervisor answered: {error}"
-    },
-    "app_stop_failed": {
-      "message": "The app did not stop. The Supervisor answered: {error}"
-    },
     "not_hassio": {
       "message": "The app needs Home Assistant OS or a Supervised installation; this installation has no Supervisor."
-    },
-    "setting_failed": {
-      "message": "The app's setting was not changed. The Supervisor answered: {error}"
     },
     "supervisor_failed": {
       "message": "The Supervisor did not report the state of the app: {error}"

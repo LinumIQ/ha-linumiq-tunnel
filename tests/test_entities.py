@@ -21,11 +21,6 @@ ENTITIES = {
     ("binary_sensor", "connected"),
     ("sensor", "status"),
     ("sensor", "public_url"),
-    ("switch", "app"),
-    ("switch", "start_on_boot"),
-    ("switch", "watchdog"),
-    ("switch", "auto_update"),
-    ("switch", "show_in_sidebar"),
 }
 
 
