@@ -9,6 +9,68 @@ From 3.0.2 on, this file covers the app and the integration, which carry
 the same version number; the integration's earlier versions, 1.0.0 and
 1.0.1, are described in the repository's GitHub releases.
 
+## [3.1.0] - 2026-12-19
+
+The integration starts, opens and configures the app. The app itself is
+unchanged: it carries the new number because the app and the integration
+share one. No re-pairing needed.
+
+### Added
+
+- **Integration: five switches.** The service's page (**Settings > Devices
+  & services > LinumIQ Tunnel**, then the service **LinumIQ Tunnel**) has
+  them in its card **Configuration**: **App** starts and stops the app, and
+  **Start on boot**, **Watchdog**, **Auto update** and **Show in sidebar**
+  are the switches of the app's own page, with the same values. With
+  **Start on boot** on, the Supervisor starts the app when the host starts;
+  off, the app runs only once it is started. With **Watchdog** on, the
+  Supervisor restarts the app after a crash. As on the app's page, only
+  administrators change them; an automation can as well. A change made on
+  the app's page shows within 30 seconds. **App** off stops the tunnel: a
+  browser that reaches Home Assistant through it loses the connection and
+  cannot switch the app on again that way.
+- **Integration: Configure.** The cog **Configure** on the integration's
+  entry (**Settings > Devices & services > LinumIQ Tunnel**) opens the
+  app's settings in one form: **Logs** (the log level) and the four start
+  settings under **Start and sidebar**, and, under **More settings**,
+  options of a newer app that this version of the integration does not
+  arrange yet. The overrides for development and testing are only on the
+  app's own page; the form keeps them as they are. The form is built from
+  the installed app's own description of its options, so it offers what
+  that app accepts. Saving has the Supervisor check the values first. With
+  **Restart the app after saving** (on by default, shown while the app
+  runs) a changed option restarts the app (the tunnel is down while it
+  restarts), and the dialog waits until it runs again. The app's own
+  **Configuration** tab stays and shows the same values. Configure, like
+  every integration's settings, is for administrators.
+
+### Changed
+
+- **Integration: the setup puts the panel in the sidebar.** When the setup
+  installs the app itself, it switches on **Show in sidebar**, so the
+  app's panel appears in the sidebar as **LinumIQ Tunnel**; the
+  confirmation says so. The setup's closing text links to the panel
+  (**Open the web interface**) and names **Visit** and **Configure**. An
+  app that was installed before is left as it is: the setup only connects
+  to it and does not change its sidebar setting.
+- **What the update asks of you.** The Marketplace offers the integration's
+  update; after it, Home Assistant asks for a restart. The app's update
+  comes as usual through **Settings > Apps**. Existing installations keep
+  their settings and their pairing, and **Show in sidebar** is not changed
+  for them: switch it on with the new switch if you want the sidebar
+  entry.
+
+### Fixed
+
+- **Integration: no option values in error messages.** The integrations'
+  shared code removes the values from every message about refused app
+  options (the Supervisor's message repeats them, passwords included)
+  before it shows or logs it. This integration's setup sets no options,
+  but its start showed the Supervisor's message as it came: when the
+  Supervisor refuses to start the app because of its stored options (an
+  unknown `!secret` reference, a value the app no longer accepts), that
+  message lists all of them. It is now cut before the values as well.
+
 ## [3.0.2] - 2026-12-18
 
 Documentation and dependency update. The app's own code is unchanged; no

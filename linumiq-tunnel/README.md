@@ -41,7 +41,9 @@ repository `LinumIQ/ha-apps`. See
   from the Home Assistant Marketplace installs and starts the app and shows
   the tunnel's status, connection, problems and public URL as entities. It
   reads a small status document that only Home Assistant Core can fetch, with
-  a token, and that carries no secret.
+  a token, and that carries no secret. Its switches and its **Configure**
+  dialog hold the app's start settings and options (see
+  [The integration's switches and Configure](DOCS.md#the-integrations-switches-and-configure)).
 - **Pinned upstream `frpc` v0.72.0** (checksum-verified).
 - **s6-overlay v3** with auto-restart on crash.
 - **Tested**: unit tests, an AppArmor smoke test and an end-to-end harness
@@ -58,7 +60,9 @@ repository `LinumIQ/ha-apps`. See
    **LinumIQ Tunnel**. Both ways are described under
    [Installation](DOCS.md#installation).
 3. Start the app if it does not run, then open its panel: **Open Web UI**
-   on the app's page (**Settings > Apps > LinumIQ Tunnel**).
+   on the app's page (**Settings > Apps > LinumIQ Tunnel**), or the sidebar
+   entry **LinumIQ Tunnel**, which the integration's setup switches on when
+   it installs the app.
 4. Click **Start Pairing**, then open the link shown on screen.
 5. Sign in and approve the device.
 6. Your Home Assistant is now reachable at your public URL!

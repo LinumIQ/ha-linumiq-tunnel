@@ -36,6 +36,49 @@ Internal names that users do not see stay technical: the panel lives in
 `/usr/lib/frp-mgr`, the s6 services are `frpc` and `frp-mgr`, and `frp` is the name of the
 technology. What users see as the product says "LinumIQ Tunnel".
 
+The integration's own files are short: what both integrations share is the copy
+`companion/` ("Shared files").
+
+- `const.py`: the `Product` (names, repository, `panel_title` equal to `panel_title` in
+  `linumiq-tunnel/config.yaml`) and `OPTIONS_LAYOUT`, how **Configure** (the options flow of
+  `companion/options_flow.py`) arranges the app's options. *Sections* (`OptionSection`) are
+  the form's sections in their order, each with its option keys; the first is open (here
+  the only one, `logging` with `log_level`, and `startup_open` opens the start settings as
+  well, the form being short). *Hidden* options are never shown and always kept as they
+  are: here the development overrides of `DOCS.md`, which stay on the app's own
+  Configuration tab. *Rules* (`OptionRule`) add what the Supervisor's description of the
+  options lacks: a pattern with its form error (a `match(...)` of `config.yaml`, or a rule
+  the app checks itself) or "this integer is a port"; this app needs none. A pattern is not
+  applied to a value the app holds already (an untouched field never blocks a save) or to a
+  `!secret` reference; the Supervisor's check of the complete set still sees both. The
+  form itself is built from the installed app's option schema, so it offers what that app
+  accepts: an option the layout does not place (a newer app under an older integration)
+  appears by itself under **More settings**, under its key; one the installed app lacks is
+  left out.
+  Here, `tests/test_translations.py` keeps the layout and `config.yaml` equal: every option
+  is in exactly one section or hidden, every `match(...)` has a rule with the same pattern,
+  every `port` a port rule, and every placed option has its label
+  `options.step.init.sections.<section>.data.<option>` in `translations/en.json` (a
+  `list(...)` option also `selector.<option>.options.<value>` for each choice). A new app
+  option therefore comes with its place (a section, or hidden) and its texts.
+- `switch.py`: the platform `switch`. `async_add_switches` of `companion/switch.py` adds
+  **App**, **Start on boot**, **Watchdog**, **Auto update** and **Show in sidebar**;
+  `PARALLEL_UPDATES = 0`, because a start can take a minute and each switch is a Supervisor
+  call of its own.
+- `binary_sensor.py`, `sensor.py`: the entities read from the app's status payload.
+- `translations/en.json`, `icons.json`: every text and icon of the setup, Configure, the
+  entities and the errors; `tests/test_translations.py` checks that each one exists.
+
+Most of `tests/` is word for word the same in both product repositories: `conftest.py`,
+`supervisor.py` (the fake Supervisor), `test_config_flow.py`, `test_core.py`, `test_init.py`,
+`test_options_flow.py`, `test_switch.py`, `test_translations.py` and the requirements
+files. They test the shared `companion/` code, which has no tests in ha-shared, with each
+product's own values (`tests/const.py`, `tests/__init__.py`, the product's `config.yaml`); a
+case that does not apply to a product has an empty parameter set and is skipped (here the
+rules' tests). Change them in both repositories alike. Caddy mTLS Proxy has one more,
+`test_app_options.py`, for the setup's options step, which this product does not have;
+`test_diagnostics.py` and `test_entities.py` differ per product.
+
 ## Rules that come from Home Assistant
 
 - **Only one manifest-like file.** The Supervisor reads every file named `config.yaml`,
@@ -53,6 +96,16 @@ technology. What users see as the product says "LinumIQ Tunnel".
   the token the app announces through the Supervisor's discovery. Released apps and
   integrations stay in the field: the payload only grows, and both sides ignore keys they do
   not know.
+- **No option value in a message or a log line.** The Supervisor answers refused options
+  with a message that ends in `. Got {...}`: the submitted set, passwords included; a start
+  answers stored options it refuses the same way. `supervisor_message` of
+  `companion/supervisor.py`, which every Supervisor message passes, cuts it before the
+  values; every message from validating or saving options also goes through
+  `options_message` (or `scrub_options_message` for a text), which removes the values of
+  password options. An error that passes on the message of a start, a restart or an options
+  call is raised `from None`, so that no traceback prints the Supervisor's own error. No
+  option value goes into a log line at any level, the coordinator's data or the
+  diagnostics.
 - Home Assistant's own documentation for apps and integrations is the reference
   (developers.home-assistant.io); read the current pages, not memory: 2026 renamed add-ons
   to apps and introduced the Marketplace.

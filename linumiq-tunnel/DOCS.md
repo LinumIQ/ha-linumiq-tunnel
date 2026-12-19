@@ -30,6 +30,8 @@ Marketplace (Home Assistant 2026.11 or newer). It adds this app's repository,
 installs and starts the app, and shows the tunnel's state in Home Assistant
 (entities *Running*, *Connected*, *Status*, *Public URL* and *Problem*, see
 [Status for the companion integration](#status-for-the-companion-integration)).
+Its switches and its **Configure** dialog hold the app's start settings and
+options (see [The integration's switches and Configure](#the-integrations-switches-and-configure)).
 
 1. Open the integration in the Marketplace:
    [Open in the Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=LinumIQ&repository=ha-linumiq-tunnel&category=integration).
@@ -43,12 +45,14 @@ installs and starts the app, and shows the tunnel's state in Home Assistant
    **Settings > Devices & services > Add integration > LinumIQ Tunnel**.
 3. Confirm: the integration adds the repository
    `https://github.com/LinumIQ/ha-linumiq-tunnel`, installs the app (the
-   download takes a few minutes) and starts it. Keep the dialog open until
-   the setup has finished (if it was closed before that, see
-   [Troubleshooting](#troubleshooting)). When you finish the last dialog
-   (**Skip and finish**, or **Finish** once you have changed the name or
-   the area), Home Assistant opens the service's page, where **Visit**
-   opens the app's panel.
+   download takes a few minutes), switches on its **Show in sidebar** (the
+   panel appears in the sidebar as **LinumIQ Tunnel**) and starts it. Keep
+   the dialog open until the setup has finished (if it was closed before
+   that, see [Troubleshooting](#troubleshooting)). The last dialog's text
+   links to the panel. When you finish that dialog (**Skip and finish**, or
+   **Finish** once you have changed the name or the area), Home Assistant
+   opens the service's page, where **Visit** opens the app's panel. An app
+   that was installed before keeps its **Show in sidebar** as it is.
 4. Pair the app (see [Quick Start](#quick-start)).
 
 The app works without the integration. Removing the integration leaves the
@@ -72,9 +76,11 @@ it.
    Apps > LinumIQ Tunnel**), shown while the app runs. With the
    integration, **Visit** on its service page opens it too (**Settings >
    Devices & services > LinumIQ Tunnel**, then the service **LinumIQ
-   Tunnel**). The panel gets an entry in the sidebar when you switch on
-   **Show in sidebar** on the app's page; Home Assistant leaves that switch
-   off when an app is installed.
+   Tunnel**). The panel has an entry in the sidebar, **LinumIQ Tunnel**,
+   while **Show in sidebar** is on: the integration's setup switches it on
+   when it installs the app; when you install the app directly, Home
+   Assistant leaves it off. Change it on the app's page or, with the
+   integration, on its service page.
 2. Click **Start Pairing**.
 3. A pairing code (e.g. `XXXX-XXXX`) and a link appear. Open the link in
    any browser.
@@ -84,6 +90,40 @@ it.
 
 You can change the subdomain, refresh the tunnel configuration or unpair
 the device from the same panel at any time.
+
+## The integration's switches and Configure
+
+With the integration, the controls of the app's page (**Settings > Apps >
+LinumIQ Tunnel**) are on the integration's pages as well. The app's page
+stays and shows the same values; an app installed without the integration
+has only that page.
+
+- **Switches.** The service's page (**Settings > Devices & services >
+  LinumIQ Tunnel**, then the service **LinumIQ Tunnel**) has five switches
+  in its card **Configuration**. **App** starts and stops the app, and with
+  it the tunnel. **Start on boot**: the Supervisor starts the app when the
+  machine starts; off, the app runs only once it is started. **Watchdog**:
+  the Supervisor restarts the app after a crash. **Auto update**: the
+  Supervisor installs a new version of the app by itself. **Show in
+  sidebar**: the panel's sidebar entry. Only administrators change them, as
+  on the app's page; an automation can as well. A change made on the app's
+  page shows within 30 seconds.
+- **Configure**, the cog on the integration's entry (**Settings > Devices
+  & services > LinumIQ Tunnel**): the app's options in one form, section
+  **Logs** (the `log_level`), the same four start settings under **Start
+  and sidebar**, and under **More settings** options of a newer app that
+  this version of the integration does not arrange yet. The overrides of
+  [Advanced (development / E2E testing)](#advanced-development--e2e-testing)
+  are only on the app's **Configuration** tab; Configure keeps them as they
+  are. With **Restart the app after saving** (on by default, shown while
+  the app runs) a changed option restarts the app, and the dialog waits
+  until it runs again. The dialog links to the panel (**Open the web
+  interface**) and to the app's page with its log.
+
+The tunnel is the app: if you reach Home Assistant only through it, **App**
+off, a restart from Configure, or **Start on boot** off and a restart of
+the machine take that way in away until the app runs again; **App** cannot
+be switched on again through the tunnel it stopped.
 
 ## Moving from the old repository
 
@@ -108,7 +148,7 @@ server.
 **What you set again:** the pairing (the new app is a new device), options
 you changed in the old app's **Configuration** tab (normally none), and the
 app's own switches on its page (*Start on boot*, *Watchdog*, *Auto update*,
-*Show in sidebar*).
+*Show in sidebar*; with the integration, its switches of the same names).
 
 **What Home Assistant itself does not carry over:** the entities the
 Supervisor integration keeps for the old app (its update entity, whether it
@@ -393,6 +433,11 @@ token is not in its environment - and the user `frpc` cannot read the token
 from a file either (see [Security notes](#security-notes)).
 
 ## Configuration Options
+
+The options are on the app's **Configuration** tab (**Settings > Apps >
+LinumIQ Tunnel**). With the integration, **Configure** on its entry holds
+`log_level` as well, not the advanced overrides (see
+[The integration's switches and Configure](#the-integrations-switches-and-configure)).
 
 ### User-facing
 
@@ -812,8 +857,8 @@ pairing.
   (the token changes with every start): reload the panel (or the browser
   page) and try again, and open the panel through Home Assistant (**Open
   Web UI** on the app's page, **Visit** on the integration's service page,
-  or the sidebar entry if you switched it on). Versions 2.2.0 to 2.4.0
-  refused every button when Home Assistant was opened over plain `http://`
+  or the sidebar entry while **Show in sidebar** is on). Versions 2.2.0 to
+  2.4.0 refused every button when Home Assistant was opened over plain `http://`
   (for example `http://homeassistant.local:8123` or an IP address): update
   to 2.4.1. The app log names what the refused request carried, e.g.
   `Rejecting cross-site POST //pair/start: sec-fetch-site=absent origin=null host=... x-forwarded-host=... x-forwarded-proto=http token=wrong`

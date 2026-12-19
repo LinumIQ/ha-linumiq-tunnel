@@ -23,8 +23,9 @@ This repository holds two parts:
 
 - **the app**, which does the work: it runs the tunnel and has a panel inside Home Assistant
   for pairing, your subdomain and the connection state;
-- **the integration** (optional), which installs and starts the app for you and shows the
-  tunnel's state as entities that you can use on dashboards and in automations.
+- **the integration** (optional), which installs and starts the app for you, shows the
+  tunnel's state as entities that you can use on dashboards and in automations, and puts the
+  app's switches and settings on its own pages.
 
 The app works without the integration.
 
@@ -44,18 +45,20 @@ Needs Home Assistant 2026.11 or newer.
    **Settings > Devices & services > Add integration** and choose **LinumIQ Tunnel**.
 2. Confirm. The integration adds the app repository
    `https://github.com/LinumIQ/ha-linumiq-tunnel` to your Home Assistant, installs the app
-   (the download takes a few minutes) and starts it. Keep the dialog open until the setup
-   has finished: Home Assistant takes a setup to its next step only while its dialog is
-   open. If the dialog was closed or the browser lost its connection, start the setup
-   again (close the old dialog first if it is still open somewhere): **Set up** on the
-   integration's page in the Marketplace, or **Settings > Devices & services > Add
+   (the download takes a few minutes), switches on **Show in sidebar** (the app's panel
+   appears in the sidebar as **LinumIQ Tunnel**) and starts the app. Keep the dialog open
+   until the setup has finished: Home Assistant takes a setup to its next step only while
+   its dialog is open. If the dialog was closed or the browser lost its connection, start
+   the setup again (close the old dialog first if it is still open somewhere): **Set up**
+   on the integration's page in the Marketplace, or **Settings > Devices & services > Add
    integration**. It continues from the state the app is in (see
    [Troubleshooting](linumiq-tunnel/DOCS.md#troubleshooting)).
 3. Finish the last dialog (**Skip and finish**, or **Finish** once you have changed the
-   name or the area). Home Assistant opens the service's page, where **Visit** opens the
-   app's panel.
+   name or the area); its text links to the app's panel. Home Assistant opens the service's
+   page, where **Visit** opens the app's panel.
 
-Then pair the app (see [Getting started](#getting-started)).
+Then pair the app (see [Getting started](#getting-started)). If the app was installed before
+you set up the integration, the setup leaves its **Show in sidebar** as it is.
 
 Until this repository is listed in the Marketplace's catalog, the Marketplace asks you to
 add it as a custom repository first, which needs a GitHub account connected to the
@@ -87,11 +90,9 @@ for the integration, and nothing takes the announcement. It does no harm (see
 
 ## Getting started
 
-1. Open the app's panel: **Open Web UI** on the app's page (**Settings > Apps > LinumIQ
-   Tunnel**), shown while the app runs. With the integration, **Visit** on its service page
-   opens it too (**Settings > Devices & services > LinumIQ Tunnel**, then the service
-   **LinumIQ Tunnel**). For an entry in the sidebar, switch on **Show in sidebar** on the
-   app's page; Home Assistant leaves it off when an app is installed.
+1. Open the app's panel (see [Web interface, settings and start](#web-interface-settings-and-start)):
+   the sidebar entry **LinumIQ Tunnel**, **Visit** on the integration's service page, or
+   **Open Web UI** on the app's page.
 2. Click **Start Pairing**. A pairing code and a link appear.
 3. Open the link in any browser, sign in to your LinumIQ account and approve the device.
 4. Back in the panel, the tunnel is live: Home Assistant is reachable at your public address
@@ -99,6 +100,34 @@ for the integration, and nothing takes the announcement. It does no harm (see
 
 In the same panel you can change the subdomain, refresh the tunnel's settings or unpair the
 device at any time.
+
+## Web interface, settings and start
+
+With the integration you do not need the app's page (**Settings > Apps > LinumIQ Tunnel**);
+it stays, and it shows the same values.
+
+**How do I open the web interface?** Three ways: the sidebar entry **LinumIQ Tunnel** (the
+switch **Show in sidebar** adds or removes it); **Visit** on the service's page
+(**Settings > Devices & services > LinumIQ Tunnel**, then the service **LinumIQ Tunnel**);
+or **Open the web interface** in the **Configure** dialog. Without the integration: **Open
+Web UI** on the app's page.
+
+**How do I change the settings?** With **Configure** on the integration's entry
+(**Settings > Devices & services > LinumIQ Tunnel**): the log level and the start
+settings. Everything else the tunnel needs comes from your LinumIQ account when the app is
+paired; the overrides for development and testing are only on the app's **Configuration**
+tab, and Configure keeps them as they are. With **Restart the app after saving** on (the
+default while the app runs), a changed option takes effect right away: the app restarts,
+which pauses the tunnel, and the dialog waits until it runs again. Without the integration: the app's
+**Configuration** tab.
+
+**How do I choose whether the app starts with Home Assistant?** With the switch **Start
+on boot** on the service's page (or in **Configure**, section **Start and sidebar**): on,
+the Supervisor starts the app when the machine starts; off, the app runs only once you
+start it, with the switch **App**. Without the integration: the same switch on the app's
+page. Without the app there is no tunnel: if you reach Home Assistant only through it,
+**App** off, or **Start on boot** off and a restart of the machine, leave you without that
+way in until the app is started another way (for example at home).
 
 ## What the integration shows
 
@@ -112,10 +141,26 @@ One service, **LinumIQ Tunnel**, with these entities:
 | Public URL | your public address, unknown while the app is not paired |
 | Problem | on when something needs your attention; its `messages` attribute says what, in a few fixed sentences; the details are in the app's panel |
 
+and, in the card **Configuration** of the service's page, these switches:
+
+| Switch | What it does |
+|---|---|
+| App | starts and stops the app, and with it the tunnel |
+| Start on boot | on: the Supervisor starts the app when the machine starts; off: the app runs only once it is started |
+| Watchdog | on: the Supervisor restarts the app after a crash |
+| Auto update | on: the Supervisor installs a new version of the app by itself, a day after it was published |
+| Show in sidebar | the app's panel as the sidebar entry **LinumIQ Tunnel** |
+
+The last four are the switches of the app's page, with the same values. Only administrators
+can change them, as there; an automation can as well. **Configure** on the integration's
+entry holds the app's log level and the same four settings (see
+[Web interface, settings and start](#web-interface-settings-and-start)).
+
 The integration checks the app every 30 seconds. A stopped app is a normal state: *Running*
-is off and the other entities are unavailable until the app runs again. Removing the
-integration leaves the app installed and running. The integration's diagnostics download
-(on its page under **Settings > Devices & services**) never contains the app's token.
+and **App** are off, the switches stay available, and the other entities are unavailable
+until the app runs again. Removing the integration leaves the app installed and running.
+The integration's diagnostics download (on its page under **Settings > Devices & services**)
+shows the start settings and never contains the app's token or its options.
 
 Home Assistant's own Supervisor integration has an entity named *Running* for every app too
 (disabled unless you enable it), so the entity ID of one of the two gets a suffix such as
