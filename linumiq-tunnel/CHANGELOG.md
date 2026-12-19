@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+From 3.0.2 on, this file covers the app and the integration, which carry
+the same version number; the integration's earlier versions, 1.0.0 and
+1.0.1, are described in the repository's GitHub releases.
+
 ## [3.0.2] - 2026-12-18
 
 Documentation and dependency update. The app's own code is unchanged; no
@@ -19,6 +23,13 @@ re-pairing needed.
   exchange with Home Assistant through that address is readable on
   LinumIQ's server. DOCS.md, "Where HTTPS ends", shows the three steps of a
   request and which of them are encrypted.
+- **The integration carries the app's version number.** From this version
+  on, the integration **LinumIQ Tunnel** has the same version as the app:
+  3.0.2 (before: 1.0.1). Its code is unchanged. The Marketplace offers it
+  as an update; after the update, Home Assistant asks for a restart. Each
+  version is a GitHub release `v<version>` of the repository from now on,
+  and the Marketplace offers each one as an update of the integration, also
+  when only the app changed.
 - **uvicorn 0.55.0** (was 0.54.0), the panel's web server. The lines it
   writes per request (only with `log_level: debug` or `trace`) now show the
   path as the client sent it, for example `/one%2Ftwo` where they showed

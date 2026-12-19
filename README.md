@@ -139,6 +139,11 @@ and pair it. The steps, and what to set again, are in the app's documentation:
   how the tunnel works, options, security notes, troubleshooting. Home Assistant also shows
   it on the app's **Documentation** tab.
 - [Changelog](https://github.com/LinumIQ/ha-linumiq-tunnel/blob/main/linumiq-tunnel/CHANGELOG.md)
+  and [GitHub releases](https://github.com/LinumIQ/ha-linumiq-tunnel/releases): what changed
+  in each version. The app and the integration carry the same version number. Each version is
+  therefore offered twice: as an update of the app, and in the Marketplace as an update of the
+  integration, after which Home Assistant asks for a restart. That is also so when only one of
+  the two changed; the release notes say which.
 - [Issues](https://github.com/LinumIQ/ha-linumiq-tunnel/issues): report a problem or suggest
   an improvement. Please do not post tokens, pairing codes or your public address.
 

@@ -910,13 +910,17 @@ build fails if a downloaded wheel does not match its hash.
 
 ## Maintainers: publishing the app
 
-App versions are published without a GitHub release: the repository's GitHub
-releases are the companion integration's versions. The app's version is
-`version:` in `config.yaml`, its release notes are `CHANGELOG.md`. When a
-push to `main` names a version that is not in GHCR yet and the whole CI of
-that push has passed, the repository's publish workflow (the reusable
-`app-publish.yml` of `LinumIQ/ha-shared`, built with the composable actions
-of `home-assistant/builder`) builds again and pushes
+The app and the companion integration carry one version number: `version:`
+in `config.yaml` and `version` in the integration's `manifest.json`
+(`custom_components/linumiq_tunnel/`) are always equal, and CI fails when
+they differ. Each version is a GitHub release tagged `v<version>`, which
+the Marketplace installs as the integration. Once the version's images are
+published, the tag is pushed first and checked by CI, and the release is
+created from it afterwards. `CHANGELOG.md` holds the release notes of both
+parts. When a push to `main` names a version that is not in GHCR yet and
+the whole CI of that push has passed, the repository's publish workflow
+(the reusable `app-publish.yml` of `LinumIQ/ha-shared`, built with the
+composable actions of `home-assistant/builder`) builds again and pushes
 
 - `ghcr.io/linumiq/amd64-app-linumiq-tunnel:<version>` and
   `ghcr.io/linumiq/aarch64-app-linumiq-tunnel:<version>`, and
